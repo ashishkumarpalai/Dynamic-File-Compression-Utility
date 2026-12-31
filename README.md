@@ -1,20 +1,29 @@
 # Dynamic File Compression Utility
 
-A Python-based file compression tool that automatically selects a suitable compression algorithm based on file type and size.
+A Python-based file compression utility that intelligently selects suitable compression algorithms based on file type, file size, and user-selected compression mode.
 
 ## Features
 
-- Automatic file type detection.
+- Automatic file type detection using file signatures and extensions.
 - Dynamic compression algorithm selection.
+- Three compression modes:
+  - Fast
+  - Balanced
+  - Maximum
 - Supports five compression algorithms:
   - GZIP
   - BZ2
   - LZMA
   - Brotli
   - Zstandard (ZSTD)
+- Store mode for already-compressed files.
+- Custom DFC file format with compression algorithm identification.
+- Automatic compression algorithm detection during decompression.
 - Streaming compression and decompression.
 - SHA-256 file integrity verification.
+- File compression statistics and space-saving calculations.
 - Command-line interface (CLI).
+- Interactive Streamlit web application.
 - Automated unit testing.
 
 ## Project Structure
@@ -23,10 +32,13 @@ A Python-based file compression tool that automatically selects a suitable compr
 Dynamic-File-Compression-Utility/
 │
 ├── src/
+│   ├── __init__.py
 │   ├── analyzer.py
 │   ├── cli.py
 │   ├── compressor.py
+│   ├── container_format.py
 │   ├── detector.py
+│   ├── main.py
 │   ├── metadata.py
 │   └── strategy.py
 │
@@ -38,8 +50,10 @@ Dynamic-File-Compression-Utility/
 │
 ├── sample_files/
 ├── output/
+├── app.py
 ├── requirements.txt
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
 ## Installation
@@ -64,25 +78,60 @@ pip install -r requirements.txt
 
 ## Usage
 
-### Compress a file
+### 1. Command-Line Interface
+
+Compress a file:
 
 ```bash
-python src/cli.py compress sample_files/sample.txt output/sample.gz
+python src/cli.py compress sample_files/sample.txt output/sample.dfc
 ```
 
-### Decompress a file
+Decompress a file:
 
 ```bash
-python src/cli.py decompress output/sample.gz output/restored.txt --codec gzip
+python src/cli.py decompress output/sample.dfc output/restored.txt --codec gzip
 ```
 
-### Verify file integrity
+Verify file integrity:
 
 ```bash
 python src/cli.py verify sample_files/sample.txt output/restored.txt
 ```
 
+### 2. Streamlit Web Application
+
+Run the application locally:
+
+```bash
+streamlit run app.py
+```
+
+The application provides:
+
+- File upload for compression and decompression.
+- Fast, Balanced, and Maximum compression modes.
+- Automatic compression algorithm identification during decompression.
+- Compression statistics.
+- Downloadable compressed and decompressed files.
+
+### Live Application
+
+[Dynamic File Compression Utility – Streamlit](https://dynamic-file-compression-utility.streamlit.app/)
+
+## DFC File Format
+
+The project uses a custom DFC file header to identify the compression algorithm.
+
+The header contains:
+
+- A four-byte magic signature: `DFC1`
+- A one-byte compression algorithm identifier.
+
+This allows the decompression engine to identify the algorithm automatically.
+
 ## Run Tests
+
+Execute the automated test suite:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -91,6 +140,7 @@ python -m unittest discover -s tests -v
 ## Technologies Used
 
 - Python
+- Streamlit
 - GZIP
 - BZ2
 - LZMA
@@ -101,12 +151,23 @@ python -m unittest discover -s tests -v
 
 ## Project Status
 
-Core compression, decompression, file detection, CLI functionality, and automated testing are implemented.
+The core project features have been implemented, including:
 
-Further improvements and deployment are planned.
+- Dynamic compression strategy.
+- File type detection.
+- Multiple compression algorithms.
+- Custom DFC container header.
+- Automatic decompression algorithm detection.
+- SHA-256 integrity verification.
+- CLI functionality.
+- Streamlit web interface.
+- Automated unit testing.
+- Cloud deployment.
+
+All 12 currently implemented unit tests pass.
 
 ## Author
 
-Ashish Kumar Palai
+**Ashish Kumar Palai**
 
 GitHub: https://github.com/ashishkumarpalai

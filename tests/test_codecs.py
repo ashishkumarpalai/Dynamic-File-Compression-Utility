@@ -27,7 +27,7 @@ class TestNewCodecs(unittest.TestCase):
             with open(original, "wb") as file:
                 file.write(b"Dynamic File Compression Utility! " * 1000)
 
-            with patch("compressor.select_compression", return_value=codec):
+            with patch("compressor.select_compression_mode", return_value=codec):
                 selected = compress_file(original, compressed)
 
             decompress_file(compressed, restored, selected)
