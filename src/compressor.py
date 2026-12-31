@@ -3,71 +3,102 @@ import bz2
 import lzma
 import os
 import hashlib
+import shutil
+import brotli
+import zstandard as zstd
+
 from strategy import select_compression
 from analyzer import compare_file_sizes
 from detector import detect_file
 from metadata import save_metadata
 
-def compress_file(input_file, output_file):
-    import os
 
+def compress_file(input_file, output_file):
     file_type = detect_file(input_file)
-    codec = select_compression(os.path.getsize(input_file), file_type)
+    file_size = os.path.getsize(input_file)
+    codec = select_compression(file_size, file_type)
+
+    with open(input_file, "rb") as source:
+        with open(output_file, "wb") as target:
+
+            if codec == "store":
+                shutil.copyfileobj(source, target, 4096)
+
+            elif codec in ["gzip", "bz2", "lzma"]:
+                compressor = {
+                    "gzip": gzip.open,
+                    "bz2": bz2.open,
+                    "lzma": lzma.open
+                }[codec]
+
+                with compressor(output_file, "wb") as compressed:
+                    shutil.copyfileobj(source, compressed, 4096)
+
+            elif codec == "brotli":
+                compressor = brotli.Compressor()
+
+                while True:
+                    chunk = source.read(4096)
+                    if not chunk:
+                        break
+                    target.write(compressor.process(chunk))
+
+                target.write(compressor.finish())
+
+            elif codec == "zstd":
+                compressor = zstd.ZstdCompressor()
+
+                with compressor.stream_writer(target, closefd=False) as compressed:
+                    shutil.copyfileobj(source, compressed, 4096)
+
+            else:
+                raise ValueError("Unsupported compression algorithm")
+
+    print(f"File processed using {codec.upper()}!")
+    return codec
+
+
+def decompress_file(input_file, output_file, codec):
 
     if codec == "store":
+        with open(input_file, "rb") as source:
+            with open(output_file, "wb") as target:
+                shutil.copyfileobj(source, target, 4096)
+
+    elif codec in ["gzip", "bz2", "lzma"]:
+        decompressor = {
+            "gzip": gzip.open,
+            "bz2": bz2.open,
+            "lzma": lzma.open
+        }[codec]
+
+        with decompressor(input_file, "rb") as source:
+            with open(output_file, "wb") as target:
+                shutil.copyfileobj(source, target, 4096)
+
+    elif codec == "brotli":
+        decompressor = brotli.Decompressor()
+
         with open(input_file, "rb") as source:
             with open(output_file, "wb") as target:
                 while True:
                     chunk = source.read(4096)
                     if not chunk:
                         break
-                    target.write(chunk)
+                    target.write(decompressor.process(chunk))
 
-    else:
-        if codec == "gzip":
-            compressor = gzip.open
-        elif codec == "bz2":
-            compressor = bz2.open
-        else:
-            compressor = lzma.open
+                if not decompressor.is_finished():
+                    raise ValueError("Incomplete Brotli compressed file")
+
+    elif codec == "zstd":
+        decompressor = zstd.ZstdDecompressor()
 
         with open(input_file, "rb") as source:
-            with compressor(output_file, "wb") as target:
-                while True:
-                    chunk = source.read(4096)
-                    if not chunk:
-                        break
-                    target.write(chunk)
+            with open(output_file, "wb") as target:
+                decompressor.copy_stream(source, target)
 
-    print(f"File processed using {codec.upper()}!")
-    return codec
-
-def decompress_file(input_file, output_file, codec):
-
-    if codec == "store":
-        with open(input_file, "rb") as source:
-            data = source.read()
-
-        with open(output_file, "wb") as target:
-            target.write(data)
-
-        print("File restored successfully (STORE)!")
-        return
-
-    if codec == "gzip":
-        decompressor = gzip.open
-    elif codec == "bz2":
-        decompressor = bz2.open
-    elif codec == "lzma":
-        decompressor = lzma.open
     else:
         raise ValueError("Unsupported compression algorithm")
-
-    with decompressor(input_file, "rb") as source:
-        data = source.read()
-
-    with open(output_file, "wb") as restored:
-        restored.write(data)
 
     print(f"File decompressed successfully using {codec.upper()}!")
 
@@ -79,8 +110,10 @@ def verify_file(original_file, restored_file):
     if original_hash == restored_hash:
         print("SHA-256 Verification successful!")
         print("Files are identical.")
+        return True
     else:
         print("Verification failed! Files are different.")
+        return False
 
 
 def calculate_checksum(file_path):
@@ -92,25 +125,38 @@ def calculate_checksum(file_path):
 
     return sha256.hexdigest()
 
+
 if __name__ == "__main__":
     input_file = "sample_files/sample.txt"
 
     extension = {
         "gzip": "gz",
         "bz2": "bz2",
-        "lzma": "xz"
+        "lzma": "xz",
+        "brotli": "br",
+        "zstd": "zst",
+        "store": "bin"
     }
 
+    file_type = detect_file(input_file)
     file_size = os.path.getsize(input_file)
-    file_type = os.path.splitext(input_file)[1].lower()
-
     codec = select_compression(file_size, file_type)
+
     compressed_file = f"output/sample.txt.{extension[codec]}"
 
     codec = compress_file(input_file, compressed_file)
 
-    decompress_file(compressed_file, "output/restored.txt", codec)
+    restored_file = "output/restored.txt"
 
-    verify_file(input_file, "output/restored.txt")
-    save_metadata(input_file, compressed_file, codec, calculate_checksum(input_file))
+    decompress_file(compressed_file, restored_file, codec)
+
+    verify_file(input_file, restored_file)
+
+    save_metadata(
+        input_file,
+        compressed_file,
+        codec,
+        calculate_checksum(input_file)
+    )
+
     compare_file_sizes(input_file, compressed_file)
