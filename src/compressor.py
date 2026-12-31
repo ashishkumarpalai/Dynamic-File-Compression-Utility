@@ -13,30 +13,33 @@ from detector import detect_file
 from metadata import save_metadata
 
 
+
 def compress_file(input_file, output_file):
     file_type = detect_file(input_file)
     file_size = os.path.getsize(input_file)
     codec = select_compression(file_size, file_type)
 
-    with open(input_file, "rb") as source:
-        with open(output_file, "wb") as target:
+    if codec in ["gzip", "bz2", "lzma"]:
+        compressor = {
+            "gzip": gzip.open,
+            "bz2": bz2.open,
+            "lzma": lzma.open
+        }[codec]
 
-            if codec == "store":
+        with open(input_file, "rb") as source:
+            with compressor(output_file, "wb") as target:
                 shutil.copyfileobj(source, target, 4096)
 
-            elif codec in ["gzip", "bz2", "lzma"]:
-                compressor = {
-                    "gzip": gzip.open,
-                    "bz2": bz2.open,
-                    "lzma": lzma.open
-                }[codec]
+    elif codec == "store":
+        with open(input_file, "rb") as source:
+            with open(output_file, "wb") as target:
+                shutil.copyfileobj(source, target, 4096)
 
-                with compressor(output_file, "wb") as compressed:
-                    shutil.copyfileobj(source, compressed, 4096)
+    elif codec == "brotli":
+        compressor = brotli.Compressor()
 
-            elif codec == "brotli":
-                compressor = brotli.Compressor()
-
+        with open(input_file, "rb") as source:
+            with open(output_file, "wb") as target:
                 while True:
                     chunk = source.read(4096)
                     if not chunk:
@@ -45,14 +48,16 @@ def compress_file(input_file, output_file):
 
                 target.write(compressor.finish())
 
-            elif codec == "zstd":
-                compressor = zstd.ZstdCompressor()
+    elif codec == "zstd":
+        compressor = zstd.ZstdCompressor()
 
+        with open(input_file, "rb") as source:
+            with open(output_file, "wb") as target:
                 with compressor.stream_writer(target, closefd=False) as compressed:
                     shutil.copyfileobj(source, compressed, 4096)
 
-            else:
-                raise ValueError("Unsupported compression algorithm")
+    else:
+        raise ValueError("Unsupported compression algorithm")
 
     print(f"File processed using {codec.upper()}!")
     return codec
