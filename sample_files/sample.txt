@@ -1,0 +1,4 @@
+Dynamic File Compression Utility
+We are learning file compression using Python.
+This project will support multiple compression algorithms.
+We will also implement file verification and deployment.
