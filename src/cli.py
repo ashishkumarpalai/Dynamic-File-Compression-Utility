@@ -23,11 +23,7 @@ def main():
     decompress_parser = subparsers.add_parser("decompress")
     decompress_parser.add_argument("input_file")
     decompress_parser.add_argument("output_file")
-    decompress_parser.add_argument(
-        "--codec",
-        choices=["gzip", "bz2", "lzma", "brotli", "zstd", "store"],
-        required=True
-    )
+
 
     # Verify command
     verify_parser = subparsers.add_parser("verify")
@@ -50,7 +46,6 @@ def main():
             decompress_file(
                 args.input_file,
                 args.output_file,
-                args.codec
             )
 
         elif args.command == "verify":

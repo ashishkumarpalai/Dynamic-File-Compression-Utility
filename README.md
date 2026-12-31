@@ -58,19 +58,19 @@ Dynamic-File-Compression-Utility/
 
 ## Installation
 
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/ashishkumarpalai/Dynamic-File-Compression-Utility.git
 ```
 
-Navigate to the project directory:
+### 2. Navigate to the project directory
 
 ```bash
 cd Dynamic-File-Compression-Utility
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -78,21 +78,23 @@ pip install -r requirements.txt
 
 ## Usage
 
-### 1. Command-Line Interface
+### 1. Command-Line Interface (CLI)
 
-Compress a file:
+**Compress a file:**
 
 ```bash
 python src/cli.py compress sample_files/sample.txt output/sample.dfc
 ```
 
-Decompress a file:
+**Decompress a file:**
 
 ```bash
-python src/cli.py decompress output/sample.dfc output/restored.txt --codec gzip
+python src/cli.py decompress output/sample.dfc output/restored.txt
 ```
 
-Verify file integrity:
+The decompression engine automatically detects the compression algorithm from the DFC file header. No manual codec selection is required.
+
+**Verify file integrity:**
 
 ```bash
 python src/cli.py verify sample_files/sample.txt output/restored.txt
@@ -127,7 +129,7 @@ The header contains:
 - A four-byte magic signature: `DFC1`
 - A one-byte compression algorithm identifier.
 
-This allows the decompression engine to identify the algorithm automatically.
+This allows the decompression engine to identify the algorithm automatically without requiring the user to specify it manually.
 
 ## Run Tests
 
