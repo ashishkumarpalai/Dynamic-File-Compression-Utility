@@ -24,7 +24,20 @@ class TestCompression(unittest.TestCase):
 
             with open(original, "rb") as f1, open(restored, "rb") as f2:
                 self.assertEqual(f1.read(), f2.read())
+                
+    def test_empty_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            original = os.path.join(temp, "empty.txt")
+            compressed = os.path.join(temp, "empty.gz")
+            restored = os.path.join(temp, "restored.txt")
 
+            open(original, "wb").close()
+
+            codec = compress_file(original, compressed)
+            decompress_file(compressed, restored, codec)
+
+            with open(restored, "rb") as file:
+                self.assertEqual(file.read(), b"")    
 
 if __name__ == "__main__":
     unittest.main()
