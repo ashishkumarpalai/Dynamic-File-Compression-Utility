@@ -71,6 +71,12 @@ def compress_file(input_file, output_file, mode="balanced"):
 
     os.replace(temporary_output, output_file)
 
+    # Calculate SHA-256 checksum of original file
+    checksum = calculate_checksum(input_file)
+
+    # Save compression metadata
+    save_metadata(input_file, output_file, codec, checksum)
+
     print(f"File processed using {codec.upper()}!")
     return codec
 
