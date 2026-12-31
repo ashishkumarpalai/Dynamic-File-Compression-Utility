@@ -16,10 +16,12 @@ def compress_file(input_file, output_file):
 
     if codec == "store":
         with open(input_file, "rb") as source:
-            data = source.read()
-
-        with open(output_file, "wb") as target:
-            target.write(data)
+            with open(output_file, "wb") as target:
+                while True:
+                    chunk = source.read(4096)
+                    if not chunk:
+                        break
+                    target.write(chunk)
 
     else:
         if codec == "gzip":
@@ -30,14 +32,15 @@ def compress_file(input_file, output_file):
             compressor = lzma.open
 
         with open(input_file, "rb") as source:
-            data = source.read()
-
-        with compressor(output_file, "wb") as target:
-            target.write(data)
+            with compressor(output_file, "wb") as target:
+                while True:
+                    chunk = source.read(4096)
+                    if not chunk:
+                        break
+                    target.write(chunk)
 
     print(f"File processed using {codec.upper()}!")
     return codec
-
 
 def decompress_file(input_file, output_file, codec):
 
