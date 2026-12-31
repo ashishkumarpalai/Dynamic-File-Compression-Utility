@@ -1,6 +1,4 @@
-def main():
-    print("Dynamic File Compression Utility")
-    print("Project started successfully!")
+from cli import main
 
 
 if __name__ == "__main__":
