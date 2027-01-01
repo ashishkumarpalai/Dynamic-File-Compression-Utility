@@ -1,5 +1,21 @@
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
 output/*
 !output/.gitkeep
+*.tmp
+*.dfc
+*.dfc.json
+*.metadata.json
+*.dict
+*.enc
+
+
+
+
+# .venv/
+# __pycache__/
+# *.pyc
+# output/*
+# !output/.gitkeep
