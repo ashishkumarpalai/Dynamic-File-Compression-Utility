@@ -6,7 +6,7 @@ import streamlit as st
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 
-from compressor import compress_file, decompress_file, verify_file
+from compressor import compress_file, decompress_file
 
 st.set_page_config(
     page_title="Dynamic File Compression Utility",
@@ -81,6 +81,12 @@ if uploaded_file is not None:
                     with open(output_path, "rb") as file:
                         compressed_data = file.read()
 
+                    # Read automatically generated metadata
+                    metadata_path = output_path + ".metadata.json"
+
+                    with open(metadata_path, "rb") as file:
+                        metadata_data = file.read()
+
                     compressed_size = len(compressed_data)
 
                     space_saved = original_size - compressed_size
@@ -137,10 +143,18 @@ if uploaded_file is not None:
                         mime="application/octet-stream"
                     )
 
+                    st.download_button(
+                        label="Download Metadata JSON",
+                        data=metadata_data,
+                        file_name=uploaded_file.name + ".metadata.json",
+                        mime="application/json"
+                    )
+
                 else:
 
                     if not uploaded_file.name.lower().endswith(".dfc"):
                         st.error("Please upload a .dfc compressed file.")
+
                     else:
                         output_name = uploaded_file.name[:-4]
 
@@ -158,7 +172,8 @@ if uploaded_file is not None:
                             restored_data = file.read()
 
                         st.success(
-                            f"File decompressed successfully using {detected_codec.upper()}!"
+                            f"File decompressed successfully using "
+                            f"{detected_codec.upper()}!"
                         )
 
                         st.download_button(
@@ -170,3 +185,7 @@ if uploaded_file is not None:
 
         except Exception as error:
             st.error(f"File processing failed: {error}")
+
+
+
+
